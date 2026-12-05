@@ -1,0 +1,6 @@
+# Only server.js, lib/, public/ and package.json go into the image.
+*
+!package.json
+!server.js
+!lib/
+!public/

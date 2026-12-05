@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f14">
+  <title>Ubiquitous Garbanzo</title>
+  <meta name="application-name" content="Garbanzo">
+  <meta name="apple-mobile-web-app-title" content="Garbanzo">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/icon.svg" alt="" width="28" height="28">
+      <span>Ubiquitous <b>Garbanzo</b></span>
+    </div>
+    <div class="progress" aria-live="polite">
+      <div class="progress-text"><span id="count-left">0</span> left <span class="dot">·</span> <span id="count-done">0</span> sorted</div>
+      <div class="progress-bar"><i id="progress-fill"></i></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-list" title="All files (F)" aria-label="All files">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-legend" title="Show or hide controls (H)" aria-label="Show or hide controls" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="8" rx="2"/><path d="M7 17h.01M12 17h.01M17 17h.01M8 8l4-4 4 4"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-reload" title="Rescan inbox (R)" aria-label="Rescan inbox">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" /></svg>
+      </button>
+      <button class="icon-btn" id="btn-help" title="Shortcuts (?)" aria-label="Keyboard shortcuts">
+        <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-settings" title="Swipe actions &amp; settings" aria-label="Swipe actions and settings">
+        <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="zone" data-dir="upLeft"><span class="glyph">↖</span><span class="label"></span></div>
+    <div class="zone" data-dir="up"><span class="glyph">↑</span><span class="label"></span></div>
+    <div class="zone" data-dir="upRight"><span class="glyph">↗</span><span class="label"></span></div>
+    <div class="zone" data-dir="left"><span class="glyph">←</span><span class="label"></span></div>
+    <div class="zone" data-dir="right"><span class="glyph">→</span><span class="label"></span></div>
+    <div class="zone" data-dir="downLeft"><span class="glyph">↙</span><span class="label"></span></div>
+    <div class="zone" data-dir="down"><span class="glyph">↓</span><span class="label"></span></div>
+    <div class="zone" data-dir="downRight"><span class="glyph">↘</span><span class="label"></span></div>
+
+    <div class="deck" id="deck" aria-live="polite"></div>
+
+    <div class="empty" id="empty" hidden>
+      <div class="empty-icon">✓</div>
+      <h2 id="empty-title">All sorted</h2>
+      <p id="empty-text"></p>
+      <button class="btn primary" id="btn-empty-reload">Rescan inbox</button>
+    </div>
+  </main>
+
+  <section class="infobar">
+    <div class="meta" id="meta"></div>
+    <div class="videobar" id="videobar" hidden>
+      <button class="icon-btn small" id="btn-play" aria-label="Play or pause (Space)">
+        <svg viewBox="0 0 24 24" class="ico-play"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg>
+        <svg viewBox="0 0 24 24" class="ico-pause"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Seek">
+      <span class="time" id="time">0:00</span>
+      <button class="icon-btn small" id="btn-mute" aria-label="Mute (M)">
+        <svg viewBox="0 0 24 24" class="ico-muted"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg>
+        <svg viewBox="0 0 24 24" class="ico-sound"><path d="M4 9h4l5-4v14l-5-4H4zM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Bottom controls: a 3×3 map of the swipe directions. -->
+  <footer class="controls" id="controls">
+    <div class="pad" id="pad">
+      <button class="pad-btn" data-dir="upLeft"><span class="glyph">↖</span><span class="label"></span><kbd>Q</kbd></button>
+      <button class="pad-btn" data-dir="up"><span class="glyph">↑</span><span class="label"></span><kbd>W</kbd></button>
+      <button class="pad-btn" data-dir="upRight"><span class="glyph">↗</span><span class="label"></span><kbd>E</kbd></button>
+      <button class="pad-btn" data-dir="left"><span class="glyph">←</span><span class="label"></span><kbd>A</kbd></button>
+      <button class="pad-hide" id="btn-hide-pad" title="Hide controls (H)" aria-label="Hide controls">
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button class="pad-btn" data-dir="right"><span class="glyph">→</span><span class="label"></span><kbd>D</kbd></button>
+      <button class="pad-btn" data-dir="downLeft"><span class="glyph">↙</span><span class="label"></span><kbd>Z</kbd></button>
+      <button class="pad-btn" data-dir="down"><span class="glyph">↓</span><span class="label"></span><kbd>S</kbd></button>
+      <button class="pad-btn" data-dir="downRight"><span class="glyph">↘</span><span class="label"></span><kbd>C</kbd></button>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <dialog id="dlg-list" class="dialog list-dialog">
+    <div class="list-head">
+      <h2>All files</h2>
+      <div class="list-tabs" role="tablist">
+        <button class="tab active" data-tab="inbox" role="tab">Inbox <span id="tab-inbox-count"></span></button>
+        <button class="tab" data-tab="sorted" role="tab">Sorted <span id="tab-sorted-count"></span></button>
+      </div>
+      <button class="icon-btn" id="btn-list-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="list-body" id="list-body"></div>
+  </dialog>
+
+  <dialog id="dlg-settings" class="dialog">
+    <form method="dialog" id="settings-form">
+      <h2>Swipe actions &amp; settings</h2>
+      <p class="hint">Choose what each direction does. "Move to folder" moves the file into a subfolder of <code id="root-path"></code>, created if needed; use <code>a/b</code> for nested folders.</p>
+      <div class="dir-grid" id="dir-grid"></div>
+      <div class="field-row">
+        <label>Order
+          <select name="order">
+            <option value="name">By name</option>
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+          </select>
+        </label>
+        <label>Preload buffer
+          <select name="buffer">
+            <option value="2">2 files</option>
+            <option value="3">3 files</option>
+            <option value="4">4 files</option>
+            <option value="6">6 files</option>
+            <option value="8">8 files</option>
+            <option value="12">12 files</option>
+          </select>
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn" type="button" id="btn-cancel">Cancel</button>
+        <button class="btn primary" value="save" id="btn-save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-help" class="dialog">
+    <form method="dialog">
+      <h2>Controls</h2>
+      <div class="help-cols">
+        <div>
+          <h3>Swipe or press</h3>
+          <dl class="keys" id="help-dirs"></dl>
+        </div>
+        <div>
+          <h3>Always</h3>
+          <dl class="keys">
+            <dt><kbd>⌫</kbd> <kbd>Ctrl Z</kbd></dt><dd>Undo last move</dd>
+            <dt><kbd>N</kbd></dt><dd>Skip (send to back)</dd>
+            <dt><kbd>F</kbd></dt><dd>All files</dd>
+            <dt><kbd>H</kbd></dt><dd>Show / hide controls</dd>
+            <dt><kbd>Space</kbd></dt><dd>Play / pause video</dd>
+            <dt><kbd>J</kbd> <kbd>L</kbd></dt><dd>Seek −5s / +5s</dd>
+            <dt><kbd>M</kbd></dt><dd>Mute / unmute</dd>
+            <dt><kbd>R</kbd></dt><dd>Refresh (rescan inbox)</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="hint">Touch &amp; mouse: drag the card toward a direction and let go. A quick flick works too. Tap a video to play or pause it.</p>
+      <div class="dialog-actions"><button class="btn primary" value="close">Got it</button></div>
+    </form>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

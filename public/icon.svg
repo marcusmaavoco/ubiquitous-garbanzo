@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ubiquitous Garbanzo">
+  <title>Ubiquitous Garbanzo</title>
+  <defs>
+    <linearGradient id="ug-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f2740"/>
+      <stop offset="1" stop-color="#0d0f14"/>
+    </linearGradient>
+    <radialGradient id="ug-bean" cx="0.64" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#fff0c4"/>
+      <stop offset="0.5" stop-color="#f2c56f"/>
+      <stop offset="1" stop-color="#c48a38"/>
+    </radialGradient>
+  </defs>
+
+  <!-- tile -->
+  <rect width="64" height="64" rx="14" fill="url(#ug-bg)"/>
+
+  <!-- two cards fanned out, swiped left and right -->
+  <rect x="10" y="11" width="24" height="31" rx="5" fill="#6aa8ff" transform="rotate(-17 22 26.5)"/>
+  <rect x="30" y="11" width="24" height="31" rx="5" fill="#3ddc97" transform="rotate(15 42 26.5)"/>
+
+  <!-- the garbanzo: round body, small beak at the upper left -->
+  <path d="M18.6 26.4
+           C21.5 25.2 25.5 24.6 29 24.8
+           C39.5 24.2 47.8 31 47.8 40.5
+           C47.8 49.5 40.5 56 32 56
+           C22.8 56 16.2 49 16.4 40.2
+           C16.5 35.5 18 32 20.4 29.6
+           C19 28.8 18.3 27.6 18.6 26.4 Z"
+        fill="url(#ug-bean)" stroke="#0d0f14" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- crease running down from the beak -->
+  <path d="M21.6 29.4 C25.2 31.8 27.2 35.8 27.1 40.6" fill="none" stroke="#a46e28" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- highlight -->
+  <ellipse cx="38.5" cy="33" rx="4.6" ry="2.8" fill="#fff" opacity=".5" transform="rotate(-28 38.5 33)"/>
+</svg>

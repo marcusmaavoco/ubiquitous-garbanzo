@@ -1,0 +1,54 @@
+{
+  "name": "ubiquitous-garbanzo",
+  "productName": "Ubiquitous Garbanzo",
+  "version": "1.0.0",
+  "description": "Sort images and videos into folders by swiping",
+  "author": "marcusmaavoco",
+  "license": "UNLICENSED",
+  "private": true,
+  "repository": "github:marcusmaavoco/ubiquitous-garbanzo",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "desktop": "electron .",
+    "dist:win": "electron-builder --win portable --x64 --publish never",
+    "samples": "node scripts/make-samples.js",
+    "sample-video": "node scripts/make-video.js",
+    "icons": "node scripts/make-icons.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "build": {
+    "appId": "io.github.marcusmaavoco.ubiquitous-garbanzo",
+    "productName": "Ubiquitous Garbanzo",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "lib/**",
+      "public/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "UbiquitousGarbanzo-${version}-portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,1 +1,158 @@
-# ubiquitous-garbanzo
+<p align="center"><img src="public/icon.svg" width="96" height="96" alt=""></p>
+
+# Ubiquitous Garbanzo
+
+*Garbanzo* for short.
+
+Sort a folder of images and videos into subfolders by swiping. Drag a card toward a folder, use the on-screen pad, or press a key. The file is moved on disk straight away, and every move can be undone.
+
+There are three ways to run it:
+
+| | What you get | Needs |
+| --- | --- | --- |
+| [**Docker**](#docker) | A web server; open it in any browser, including your phone's | Docker |
+| [**Windows app**](#windows-app) | One portable `.exe` that opens a window; no server, no browser | Windows 10 or 11 |
+| [**From source**](#from-source) | The web server, run with Node | Node 18+ |
+
+## Docker
+
+The image is published to GitHub Packages as `ghcr.io/marcusmaavoco/ubiquitous-garbanzo`.
+
+1. Get [`compose.yml`](compose.yml) and [`.env`](.env) into one folder.
+2. In `.env`, set `MEDIA_PATH` to the folder you want to sort. Set `PUID`/`PGID` to the user that owns that folder (`id -u`, `id -g`).
+3. Run:
+
+```bash
+docker compose up -d
+```
+
+Then open http://localhost:3000. To use it from your phone, set `GARBANZO_BIND=0.0.0.0` in `.env` and open `http://<this computer's IP>:3000`. The app has no login, so only do this on a network you trust.
+
+| `.env` setting | Default | Meaning |
+| --- | --- | --- |
+| `MEDIA_PATH` | `./media` | Folder to sort, on the host |
+| `GARBANZO_PORT` | `3000` | Port on the host |
+| `GARBANZO_BIND` | `127.0.0.1` | `0.0.0.0` lets other devices connect |
+| `PUID` / `PGID` | `1000` | User and group that own `MEDIA_PATH` |
+| `GARBANZO_IMAGE` / `GARBANZO_TAG` | GHCR image, `latest` | Pin a version with e.g. `GARBANZO_TAG=1.0` |
+
+The repository is private, so its package is private too. Run `docker login ghcr.io` once (password: a token with `read:packages`) before pulling. You can also build the image yourself with `docker compose build`. The container runs as a non-root user on a read-only filesystem and only writes inside the media folder. Images are built for `amd64` and `arm64` (Raspberry Pi, ARM NAS).
+
+## Windows app
+
+Download `UbiquitousGarbanzo-<version>-portable.exe` from [Releases](../../releases) and run it. There's nothing to install. On first launch it asks which folder to sort and remembers the choice. Switch folders with **File → Open Folder** (Ctrl+O).
+
+It's the same app as the web version, in its own window. It doesn't start a web server or open a network port, and nothing can connect to it from other devices.
+
+- The `.exe` is not code-signed, so Windows SmartScreen may warn on first run. Choose **More info → Run anyway**.
+- Being portable, it unpacks itself to a temporary folder at each launch, so startup takes a few seconds.
+- Settings (the remembered folder, window size) are kept in `%APPDATA%\Ubiquitous Garbanzo`.
+
+## From source
+
+Node 18 or newer is all the web server needs; it has no dependencies.
+
+```bash
+npm run samples          # optional: writes 20 random test images into ./media
+npm run sample-video     # optional: writes a 6-second random test video (no audio)
+npm start                # sorts ./media
+# or
+node server.js ~/Pictures/inbox
+```
+
+Then open http://127.0.0.1:3000.
+
+The files sitting directly in the media folder are the inbox. Each direction moves the current file into a subfolder, which is created if it doesn't exist. To change the folders, open **Swipe actions & settings** (the sliders icon). Settings are saved to `.garbanzo.json` in the media folder.
+
+| Option | Default |
+| --- | --- |
+| Media folder | first argument, else `$MEDIA_DIR`, else `./media` |
+| `PORT` | `3000` |
+| `HOST` | `127.0.0.1` (set `0.0.0.0` to sort from a phone on your network) |
+
+To run the desktop app from source: `npm install`, then `npm run desktop`. To build the Windows `.exe` on Windows: `npm run dist:win`.
+
+## Controls
+
+Every direction can be swiped, pressed on the keyboard, or tapped on the bottom pad. The pad is laid out like the directions themselves.
+
+| Direction | Keys | Default action |
+| --- | --- | --- |
+| ← Left | `←` `A` | Move to **Trash** |
+| → Right | `→` `D` | Move to **Keep** |
+| ↓ Down | `↓` `S` `X` | **Undo** the last move |
+| ↑ Up | `↑` `W` | **Skip**: send to the back of the queue |
+| ↙ Down-left | `Z` `1` | Open the **All files** list |
+| ↘ Down-right | `C` `3` | **Refresh**: rescan the inbox for new or removed files |
+| ↖ Up-left | `Q` `7` | Move to **Family** |
+| ↗ Up-right | `E` `9` | Move to **Work** |
+
+In **Swipe actions & settings** (the sliders icon), set each direction to *Move to folder*, *Skip*, *Undo*, *All files*, *Refresh* or *Nothing*.
+
+Keys that always work, whatever the directions are set to:
+
+- `Backspace` / `Ctrl+Z`: undo
+- `N`: skip
+- `F`: all files
+- `H`: show or hide the bottom controls
+- `Space`: play/pause
+- `J` / `L`: seek ±5 s
+- `M`: mute
+- `R`: refresh (rescan)
+- `?`: help
+
+To trigger a direction, drag past the threshold or flick quickly. The direction's label lights up when letting go will trigger it. Tap a video to play or pause it.
+
+**Hide the controls** with the ⌄ button in the middle of the pad, the top-bar button, or `H`. The card then gets the space. Bring the controls back with the same top-bar button or `H`. The app remembers the choice.
+
+**All files** shows the inbox as a scrollable thumbnail grid; click a file to jump to it. The *Sorted* tab shows what was moved this session and where it went.
+
+### Thumbnail cache
+
+All files shows small thumbnails, never the full files. The server has no image decoder, so the browser makes each thumbnail the first time it's needed: a JPEG of about 20 KB, drawn from the image or from a frame one second into a video. The browser uploads it to the server, which keeps it in `media/.garbanzo/thumbs/`. Images that pass through the swipe stack are thumbnailed in passing, at no extra download cost, so the list is often ready before you open it.
+
+- **Shared across devices.** Thumbnails stay on the server, so a thumbnail made on a laptop is reused on a phone.
+- **Survives sorting.** Each thumbnail is named after the file's name, size and modified time, not its folder. Moving a file into a folder keeps its thumbnail.
+- **Cached by the browser.** Thumbnails never change, so the browser keeps them indefinitely. Browsing again costs no network requests.
+- **Safe to delete.** Delete `media/.garbanzo/thumbs/` at any time and thumbnails are made again as needed.
+
+## How smooth swiping works
+
+- **Preload buffer.** The current file and the next *N* files (4 by default, adjustable in settings) are mounted as cards and load in the background. Images are decoded ahead of time with `img.decode()`, and videos use `preload="auto"`. When a file is sorted, the next card is already fully loaded. Cards that leave the buffer release their video decoders.
+- **Optimistic moves.** The card flies away at once and the move request runs in the background. Requests run one at a time, so undo always applies to a finished move. If a move fails, the card comes back.
+- **Range requests.** Videos stream with HTTP `Range` support, so seeking is instant and large files never load in full.
+
+## Supported formats
+
+Images: jpg, jpeg, png, gif, webp, avif, bmp, svg. Videos: mp4, m4v, webm, mov, ogv, mkv. Whether a video plays depends on the browser's codecs. Files the browser can't preview can still be sorted.
+
+## Safety
+
+- Files only move within the media folder. Paths that try to escape it are rejected.
+- If a file with the same name is already in the target folder, the moved file is renamed (`photo (1).jpg`). Nothing is overwritten.
+- "Trash" is just a folder. Nothing is ever deleted.
+- App data lives in `media/.garbanzo.json` (settings) and `media/.garbanzo/` (thumbnails). Both are hidden and never listed as media.
+
+## Releases
+
+Pushing to `main` publishes the Docker image (`:latest`, `:main`). It also builds the Windows `.exe` as a downloadable workflow artifact.
+
+Pushing a version tag publishes a release:
+
+```bash
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+This publishes the image as `:1.0.0`, `:1.0` and `:1`, and creates a GitHub release named `v1.0.0` with the `.exe` attached. See [.github/workflows](.github/workflows).
+
+## Project layout
+
+| Path | What it is |
+| --- | --- |
+| `public/` | The app's interface (HTML, CSS, JS), shared by every version |
+| `lib/core.js` | Everything that touches the media folder: listing, moving, undo, settings, thumbnails |
+| `server.js` | Web server: answers HTTP requests using `lib/core.js` |
+| `electron/main.js` | Windows app: answers the window's requests using `lib/core.js`, with no server |
+| `scripts/` | Test media generators and the icon renderer (`npm run icons`) |
+| `build/` | Windows app icon |
+
