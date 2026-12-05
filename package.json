@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Sort images and videos into folders by swiping",
   "author": "marcusmaavoco",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "repository": "github:marcusmaavoco/ubiquitous-garbanzo",
   "main": "electron/main.js",

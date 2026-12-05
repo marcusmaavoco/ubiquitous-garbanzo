@@ -5,7 +5,8 @@ FROM node:24-alpine
 
 LABEL org.opencontainers.image.title="Ubiquitous Garbanzo" \
       org.opencontainers.image.description="Sort images and videos into folders by swiping" \
-      org.opencontainers.image.source="https://github.com/marcusmaavoco/ubiquitous-garbanzo"
+      org.opencontainers.image.source="https://github.com/marcusmaavoco/ubiquitous-garbanzo" \
+      org.opencontainers.image.licenses="MIT"
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \

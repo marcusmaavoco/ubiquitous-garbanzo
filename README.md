@@ -5,6 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/marcusmaavoco/ubiquitous-garbanzo)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/releases/latest)
 [![Docker image](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/docker.yml/badge.svg)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/pkgs/container/ubiquitous-garbanzo)
 [![Windows app](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/windows.yml/badge.svg)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/windows.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 *Garbanzo* for short.
 
@@ -179,3 +180,6 @@ This publishes the image as `:1.0.0`, `:1.0` and `:1`, and creates a GitHub rele
 | `scripts/` | Test media generators and the icon renderer (`npm run icons`) |
 | `build/` | Windows app icon |
 
+## License
+
+[MIT](LICENSE) © 2026 marcusmaavoco
