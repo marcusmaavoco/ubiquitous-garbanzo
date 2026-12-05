@@ -2,6 +2,10 @@
 
 # Ubiquitous Garbanzo
 
+[![Latest release](https://img.shields.io/github/v/release/marcusmaavoco/ubiquitous-garbanzo)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/releases/latest)
+[![Docker image](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/docker.yml/badge.svg)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/pkgs/container/ubiquitous-garbanzo)
+[![Windows app](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/windows.yml/badge.svg)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/windows.yml)
+
 *Garbanzo* for short.
 
 Sort a folder of images and videos into subfolders by swiping. Drag a card toward a folder, use the on-screen pad, or press a key. The file is moved on disk straight away, and every move can be undone.
@@ -11,22 +15,39 @@ There are three ways to run it:
 | | What you get | Needs |
 | --- | --- | --- |
 | [**Docker**](#docker) | A web server; open it in any browser, including your phone's | Docker |
-| [**Windows app**](#windows-app) | One portable `.exe` that opens a window; no server, no browser | Windows 10 or 11 |
+| [**Windows app**](#windows-app) | One portable `.exe` that opens a window; no server, no browser. [Download](https://github.com/marcusmaavoco/ubiquitous-garbanzo/releases/latest) | Windows 10 or 11 |
 | [**From source**](#from-source) | The web server, run with Node | Node 18+ |
 
 ## Docker
 
-The image is published to GitHub Packages as `ghcr.io/marcusmaavoco/ubiquitous-garbanzo`.
+The image is published to GitHub Packages as [`ghcr.io/marcusmaavoco/ubiquitous-garbanzo`](https://github.com/marcusmaavoco/ubiquitous-garbanzo/pkgs/container/ubiquitous-garbanzo). You don't need to clone the repository.
 
-1. Get [`compose.yml`](compose.yml) and [`.env`](.env) into one folder.
+1. Download [`compose.yml`](compose.yml) and [`.env`](.env) into an empty folder:
+
+   ```bash
+   mkdir garbanzo && cd garbanzo
+   curl -fsSLO https://raw.githubusercontent.com/marcusmaavoco/ubiquitous-garbanzo/main/compose.yml
+   curl -fsSL -o .env https://raw.githubusercontent.com/marcusmaavoco/ubiquitous-garbanzo/main/.env
+   ```
+
 2. In `.env`, set `MEDIA_PATH` to the folder you want to sort. Set `PUID`/`PGID` to the user that owns that folder (`id -u`, `id -g`).
-3. Run:
+3. Start it:
 
-```bash
-docker compose up -d
-```
+   ```bash
+   docker compose up -d
+   ```
 
 Then open http://localhost:3000. To use it from your phone, set `GARBANZO_BIND=0.0.0.0` in `.env` and open `http://<this computer's IP>:3000`. The app has no login, so only do this on a network you trust.
+
+Without Compose, the equivalent is:
+
+```bash
+docker run -d --name garbanzo --restart unless-stopped \
+  -p 127.0.0.1:3000:3000 \
+  -v /path/to/your/photos:/media \
+  --user "$(id -u):$(id -g)" \
+  ghcr.io/marcusmaavoco/ubiquitous-garbanzo:latest
+```
 
 | `.env` setting | Default | Meaning |
 | --- | --- | --- |
@@ -36,11 +57,11 @@ Then open http://localhost:3000. To use it from your phone, set `GARBANZO_BIND=0
 | `PUID` / `PGID` | `1000` | User and group that own `MEDIA_PATH` |
 | `GARBANZO_IMAGE` / `GARBANZO_TAG` | GHCR image, `latest` | Pin a version with e.g. `GARBANZO_TAG=1.0` |
 
-The repository is private, so its package is private too. Run `docker login ghcr.io` once (password: a token with `read:packages`) before pulling. You can also build the image yourself with `docker compose build`. The container runs as a non-root user on a read-only filesystem and only writes inside the media folder. Images are built for `amd64` and `arm64` (Raspberry Pi, ARM NAS).
+Images are built for `amd64` and `arm64` (Raspberry Pi, ARM NAS). The container runs as a non-root user on a read-only filesystem and only writes inside the media folder. To update, run `docker compose pull && docker compose up -d`. To use an image built from a clone instead, run `docker build -t ghcr.io/marcusmaavoco/ubiquitous-garbanzo:latest .` and then `docker compose up -d`.
 
 ## Windows app
 
-Download `UbiquitousGarbanzo-<version>-portable.exe` from [Releases](../../releases) and run it. There's nothing to install. On first launch it asks which folder to sort and remembers the choice. Switch folders with **File → Open Folder** (Ctrl+O).
+Download `UbiquitousGarbanzo-<version>-portable.exe` from the [latest release](https://github.com/marcusmaavoco/ubiquitous-garbanzo/releases/latest) and run it. There's nothing to install. On first launch it asks which folder to sort and remembers the choice. Switch folders with **File → Open Folder** (Ctrl+O).
 
 It's the same app as the web version, in its own window. It doesn't start a web server or open a network port, and nothing can connect to it from other devices.
 
@@ -53,6 +74,8 @@ It's the same app as the web version, in its own window. It doesn't start a web 
 Node 18 or newer is all the web server needs; it has no dependencies.
 
 ```bash
+git clone https://github.com/marcusmaavoco/ubiquitous-garbanzo.git
+cd ubiquitous-garbanzo
 npm run samples          # optional: writes 20 random test images into ./media
 npm run sample-video     # optional: writes a 6-second random test video (no audio)
 npm start                # sorts ./media
@@ -133,7 +156,7 @@ Images: jpg, jpeg, png, gif, webp, avif, bmp, svg. Videos: mp4, m4v, webm, mov, 
 - "Trash" is just a folder. Nothing is ever deleted.
 - App data lives in `media/.garbanzo.json` (settings) and `media/.garbanzo/` (thumbnails). Both are hidden and never listed as media.
 
-## Releases
+## Making a release
 
 Pushing to `main` publishes the Docker image (`:latest`, `:main`). It also builds the Windows `.exe` as a downloadable workflow artifact.
 
