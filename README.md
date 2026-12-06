@@ -23,12 +23,12 @@ There are three ways to run it:
 
 The image is published to GitHub Packages as [`ghcr.io/marcusmaavoco/ubiquitous-garbanzo`](https://github.com/marcusmaavoco/ubiquitous-garbanzo/pkgs/container/ubiquitous-garbanzo). You don't need to clone the repository.
 
-1. Download [`compose.yml`](compose.yml) and [`.env`](.env) into an empty folder:
+1. Download [`compose.yml`](compose.yml) and [`.env.example`](.env.example) (saved as `.env`) into an empty folder:
 
    ```bash
    mkdir garbanzo && cd garbanzo
    curl -fsSLO https://raw.githubusercontent.com/marcusmaavoco/ubiquitous-garbanzo/main/compose.yml
-   curl -fsSL -o .env https://raw.githubusercontent.com/marcusmaavoco/ubiquitous-garbanzo/main/.env
+   curl -fsSL -o .env https://raw.githubusercontent.com/marcusmaavoco/ubiquitous-garbanzo/main/.env.example
    ```
 
 2. In `.env`, set `MEDIA_PATH` to the folder you want to sort. Set `PUID`/`PGID` to the user that owns that folder (`id -u`, `id -g`).

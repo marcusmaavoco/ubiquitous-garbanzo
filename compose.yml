@@ -1,6 +1,7 @@
 # Ubiquitous Garbanzo web server.
 #   docker compose up -d        then open http://localhost:3000
-# Settings come from .env next to this file. The image is pulled from GitHub
+# Settings come from .env next to this file (copy .env.example to start;
+# without it the defaults below apply). The image is pulled from GitHub
 # Packages; to use one built from a clone instead, see the README.
 
 services:
