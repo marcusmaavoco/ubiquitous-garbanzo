@@ -4,7 +4,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/marcusmaavoco/ubiquitous-garbanzo)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/releases/latest)
 [![Docker image](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/docker.yml/badge.svg)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/pkgs/container/ubiquitous-garbanzo)
-[![Windows app](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/windows.yml/badge.svg)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/windows.yml)
+[![Windows app](https://github.com/marcusmaavoco/ubiquitous-garbanzo/actions/workflows/windows.yml/badge.svg)](https://github.com/marcusmaavoco/ubiquitous-garbanzo/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 *Garbanzo* for short.
@@ -38,7 +38,7 @@ The image is published to GitHub Packages as [`ghcr.io/marcusmaavoco/ubiquitous-
    docker compose up -d
    ```
 
-Then open http://localhost:3000. To use it from your phone, set `GARBANZO_BIND=0.0.0.0` in `.env` and open `http://<this computer's IP>:3000`. The app has no login, so only do this on a network you trust.
+Then open http://localhost:3000. To use it from your phone, set `GARBANZO_BIND=0.0.0.0` in `.env`, run `docker compose up -d` again, and open this computer's address on port 3000, e.g. `http://192.168.1.20:3000` (`ip addr` or `ipconfig` shows yours). The app has no login, so only do this on a network you trust.
 
 Without Compose, the equivalent is:
 
@@ -62,13 +62,15 @@ Images are built for `amd64` and `arm64` (Raspberry Pi, ARM NAS). The container 
 
 ## Windows app
 
-Download `UbiquitousGarbanzo-<version>-portable.exe` from the [latest release](https://github.com/marcusmaavoco/ubiquitous-garbanzo/releases/latest) and run it. There's nothing to install. On first launch it asks which folder to sort and remembers the choice. Switch folders with **File → Open Folder** (Ctrl+O).
+Download the `-portable.exe` file from the [latest release](https://github.com/marcusmaavoco/ubiquitous-garbanzo/releases/latest) and run it. There's nothing to install. On first launch it asks which folder to sort and remembers the choice. Switch folders with **File → Open Folder** (Ctrl+O).
 
 It's the same app as the web version, in its own window. It doesn't start a web server or open a network port, and nothing can connect to it from other devices.
 
 - The `.exe` is not code-signed, so Windows SmartScreen may warn on first run. Choose **More info → Run anyway**.
 - Being portable, it unpacks itself to a temporary folder at each launch, so startup takes a few seconds.
 - Settings (the remembered folder, window size) are kept in `%APPDATA%\Ubiquitous Garbanzo`.
+
+To update, download the `.exe` from the latest release and use it instead of the old one. Your settings carry over.
 
 ## From source
 
@@ -86,17 +88,17 @@ node server.js ~/Pictures/inbox
 
 Then open http://127.0.0.1:3000.
 
-The files sitting directly in the media folder are the inbox. Each direction moves the current file into a subfolder, which is created if it doesn't exist. To change the folders, open **Swipe actions & settings** (the sliders icon). Settings are saved to `.garbanzo.json` in the media folder.
-
-| Option | Default |
-| --- | --- |
-| Media folder | first argument, else `$MEDIA_DIR`, else `./media` |
-| `PORT` | `3000` |
-| `HOST` | `127.0.0.1` (set `0.0.0.0` to sort from a phone on your network) |
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| Media folder | `./media` | Folder to sort: the first argument, else `$MEDIA_DIR`, else `./media` |
+| `PORT` | `3000` | Port to listen on |
+| `HOST` | `127.0.0.1` | `0.0.0.0` lets other devices connect, e.g. your phone; the app has no login, so only on a network you trust |
 
 To run the desktop app from source: `npm install`, then `npm run desktop`. To build the Windows `.exe` on Windows: `npm run dist:win`.
 
 ## Controls
+
+Files sitting directly in the media folder are the inbox. Each direction moves the current file into a subfolder, which is created if it doesn't exist. To change the folders, open **Swipe actions & settings** (the sliders icon). Settings are saved to `.garbanzo.json` in the media folder.
 
 Every direction can be swiped, pressed on the keyboard, or tapped on the bottom pad. The pad is laid out like the directions themselves.
 
@@ -115,15 +117,17 @@ In **Swipe actions & settings** (the sliders icon), set each direction to *Move 
 
 Keys that always work, whatever the directions are set to:
 
-- `Backspace` / `Ctrl+Z`: undo
-- `N`: skip
-- `F`: all files
-- `H`: show or hide the bottom controls
-- `Space`: play/pause
-- `J` / `L`: seek ±5 s
-- `M`: mute
-- `R`: refresh (rescan)
-- `?`: help
+| Keys | Action |
+| --- | --- |
+| `Backspace` `Ctrl+Z` | Undo |
+| `N` | Skip |
+| `F` | All files |
+| `H` | Show or hide the bottom controls |
+| `Space` | Play or pause a video |
+| `J` `L` | Seek back or forward 5 s |
+| `M` | Mute or unmute |
+| `R` | Refresh (rescan the inbox) |
+| `?` | Help |
 
 To trigger a direction, drag past the threshold or flick quickly. The direction's label lights up when letting go will trigger it. Tap a video to play or pause it.
 
@@ -133,11 +137,11 @@ To trigger a direction, drag past the threshold or flick quickly. The direction'
 
 ### Thumbnail cache
 
-All files shows small thumbnails, never the full files. The server has no image decoder, so the browser makes each thumbnail the first time it's needed: a JPEG of about 20 KB, drawn from the image or from a frame one second into a video. The browser uploads it to the server, which keeps it in `media/.garbanzo/thumbs/`. Images that pass through the swipe stack are thumbnailed in passing, at no extra download cost, so the list is often ready before you open it.
+All files shows small thumbnails, never the full files. The server has no image decoder, so the browser makes each thumbnail the first time it's needed: a JPEG up to 360 px on its short side, drawn from the image or from a frame 10% of the way into a video (at most 1 second in). The browser uploads it to the server, which keeps it in `media/.garbanzo/thumbs/`. Images that pass through the swipe stack are thumbnailed in passing, at no extra download cost, so the list is often ready before you open it.
 
 - **Shared across devices.** Thumbnails stay on the server, so a thumbnail made on a laptop is reused on a phone.
 - **Survives sorting.** Each thumbnail is named after the file's name, size and modified time, not its folder. Moving a file into a folder keeps its thumbnail.
-- **Cached by the browser.** Thumbnails never change, so the browser keeps them indefinitely. Browsing again costs no network requests.
+- **Cached by the browser.** Thumbnails never change, so the browser keeps them indefinitely. Browsing again downloads no thumbnails.
 - **Safe to delete.** Delete `media/.garbanzo/thumbs/` at any time and thumbnails are made again as needed.
 
 ## How smooth swiping works
@@ -156,18 +160,6 @@ Images: jpg, jpeg, png, gif, webp, avif, bmp, svg. Videos: mp4, m4v, webm, mov, 
 - If a file with the same name is already in the target folder, the moved file is renamed (`photo (1).jpg`). Nothing is overwritten.
 - "Trash" is just a folder. Nothing is ever deleted.
 - App data lives in `media/.garbanzo.json` (settings) and `media/.garbanzo/` (thumbnails). Both are hidden and never listed as media.
-
-## Making a release
-
-Pushing to `main` publishes the Docker image (`:latest`, `:main`). It also builds the Windows `.exe` as a downloadable workflow artifact.
-
-Pushing a version tag publishes a release:
-
-```bash
-git tag v1.0.0 && git push origin v1.0.0
-```
-
-This publishes the image as `:1.0.0`, `:1.0` and `:1`, and creates a GitHub release named `v1.0.0` with the `.exe` attached. See [.github/workflows](.github/workflows).
 
 ## Project layout
 
