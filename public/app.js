@@ -52,6 +52,7 @@ const state = {
   pending: 0,                 // server moves in flight
   buffer: Number(localStorage.getItem('garbanzo.buffer')) || 4,
   muted: localStorage.getItem('garbanzo.muted') !== '0',
+  volume: Math.min(1, Math.max(0.01, Number(localStorage.getItem('garbanzo.volume') ?? 1) || 1)),
 };
 
 const cards = new Map();      // file name -> card element in the deck
@@ -62,6 +63,7 @@ const $ = (sel) => document.querySelector(sel);
 const deck = $('#deck');
 const videobar = $('#videobar');
 const scrub = $('#scrub');
+const volume = $('#volume');
 
 // ---------- direction actions ----------
 
@@ -194,6 +196,7 @@ function createCard(item) {
     const v = document.createElement('video');
     v.preload = 'auto';
     v.muted = state.muted;
+    v.volume = state.volume;
     v.loop = true;
     v.playsInline = true;
     v.setAttribute('playsinline', '');
@@ -569,12 +572,43 @@ function toggleMute() {
   toast(state.muted ? 'Sound off' : 'Sound on');
 }
 
+// Dragging the volume to zero mutes; dragging it up again unmutes. The last
+// non-zero level is kept, so unmuting with M restores it.
+function setVolume(val) {
+  if (val > 0) {
+    state.volume = val;
+    localStorage.setItem('garbanzo.volume', String(val));
+  }
+  if (state.muted !== (val === 0)) {
+    state.muted = val === 0;
+    localStorage.setItem('garbanzo.muted', state.muted ? '1' : '0');
+  }
+  for (const el of cards.values()) {
+    if (!el.video) continue;
+    el.video.volume = state.volume;
+    el.video.muted = state.muted;
+  }
+  updateVideoBar();
+}
+
+volume.addEventListener('input', () => setVolume(volume.value / 100));
+volume.addEventListener('pointerup', () => volume.blur());
+volume.addEventListener('change', () => volume.blur());
+
+// iOS ignores video.volume (only the hardware buttons change it), so hide the slider there.
+{
+  const probe = document.createElement('video');
+  probe.volume = 0.5;
+  if (probe.volume !== 0.5) volume.hidden = true;
+}
+
 function updateVideoBar() {
   const v = topEl?.video;
   videobar.hidden = !v;
   if (!v) return;
   videobar.classList.toggle('playing', !v.paused);
   videobar.classList.toggle('unmuted', !v.muted);
+  volume.value = v.muted ? 0 : Math.round(v.volume * 100);
   topEl.classList.toggle('paused', v.paused && topEl.classList.contains('loaded'));
 }
 

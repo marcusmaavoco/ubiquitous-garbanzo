@@ -207,6 +207,8 @@ code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: va
 .videobar[hidden] { display: none; }
 .videobar .time { font: 12px ui-monospace, monospace; color: var(--muted); min-width: 84px; text-align: right; }
 #scrub { flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer; }
+#volume { flex: 0 0 72px; width: 72px; accent-color: var(--accent); height: 4px; cursor: pointer; margin-left: -4px; }
+#volume[hidden] { display: none; }
 .ico-pause, .ico-sound { display: none; }
 .videobar.playing .ico-play { display: none; }
 .videobar.playing .ico-pause { display: block; }
